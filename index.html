@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Banked or Paper? — Did the early wallets actually sell?</title>
+<meta name="description" content="Realized vs unrealized PnL of the top traders in Solana's trending pools, from CoinGecko API onchain data. A snapshot data story.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="masthead">
+  <p class="kicker">Solana trending pools · A data story · Long Tail hackathon</p>
+  <h1>Did the early wallets actually sell?</h1>
+  <p class="dek">Every trending pool has early wallets sitting on big gains. Some of those gains are banked. The rest is still paper. This page shows, for six of Solana&rsquo;s top trending pools, what the top traders by realized PnL have <strong>realized</strong> versus what is still <strong>unrealized</strong> — plus the token safety facts that sit behind the numbers.</p>
+  <p id="snapshot-line" class="snapshot-line">Snapshot data loading&hellip;</p>
+  <p id="live-ticker" class="live-ticker" hidden></p>
+</header>
+
+<main>
+  <section id="hero" aria-label="Headline findings">
+    <h2 class="section-title">The headline, in four numbers</h2>
+    <p class="section-note">Computed from the snapshot files only. No figure here is estimated or filled in.</p>
+    <div id="hero-stats" class="hero-stats"></div>
+    <div id="hero-chart"></div>
+    <p class="fineprint">Holding status is known for 31 of the 60 rows: 15 still hold the token (unrealized reported) and 16 hold exactly zero (fully exited, unrealized $0). The other 29 rows reported no unrealized figure and hold an unknown balance; they are excluded from unrealized totals and from the banked share — never treated as zero.</p>
+  </section>
+
+  <section id="distribution" aria-label="Distribution of banked shares">
+    <h2 class="section-title">How banked are the gains, row by row?</h2>
+    <p class="section-note">The headline banked share is an aggregate. This view shows the spread underneath it: each of the 31 rows with known holding status, bucketed by its own banked share.</p>
+    <div id="distribution-bars"></div>
+  </section>
+
+  <section aria-label="How to read this page">
+    <h2 class="section-title">How to read this page</h2>
+    <div class="explainer">
+      <p><strong>Realized PnL</strong> is profit a wallet has locked in by selling. <strong>Unrealized PnL</strong> is the paper gain on tokens it still holds. A wallet can show a huge unrealized number and have banked nothing — or the reverse.</p>
+      <p><strong>&ldquo;Not reported&rdquo;</strong> means the CoinGecko API endpoint returned no value for that field in this snapshot. It is never shown as 0, and it is never averaged in. One exception, stated wherever it applies: a trader holding exactly zero of the token is fully exited, so its unrealized PnL is $0 by definition — known, not unknown. Where a panel needs both figures and one is genuinely unknown, the panel says so and shrinks its claim to what the data supports.</p>
+      <p>All figures are a <strong>snapshot</strong> taken at the time shown above. Prices move; this page does not pretend otherwise.</p>
+    </div>
+  </section>
+
+  <section id="tokens" aria-label="Token deep dives">
+    <h2 class="section-title">Six trending tokens, wallet by wallet</h2>
+    <p class="section-note">Tokens are shown in the order returned by the trending-pools endpoint. Traders are ranked by realized PnL descending — the top-traders endpoint default — 10 per token. Token safety facts come from the token-info endpoint.</p>
+    <div id="token-list"></div>
+  </section>
+
+  <section id="wallets" aria-label="Recent wallet activity">
+    <h2 class="section-title">Machine-speed wallets: the last 100 reported trades</h2>
+    <p class="section-note">The most recent 100 trades reported by the wallet-trades endpoint for each of three wallets that appear among the top traders above — across all tokens, not only the featured ones. Counts and volumes are computed from those 100 reported trades only. Each wallet&rsquo;s 100 trades span seconds or minutes, not days: these are machine-speed traders. Skew labels use a stated rule: 75% or more sells is distribution-heavy, 25% or fewer sells is accumulation-heavy.</p>
+    <div id="wallet-list"></div>
+  </section>
+
+  <section id="all-pools" aria-label="All trending pools in the snapshot">
+    <h2 class="section-title">All twenty trending pools in the snapshot</h2>
+    <p class="section-note">Pool-level figures from the trending-pools endpoint (24h window). The six tokens above carry the deep dive; the other fourteen are summarized with trader totals in the next section.</p>
+    <div class="table-scroll"><table id="pools-table" class="pools-table"></table></div>
+  </section>
+
+  <section id="extra-tokens" aria-label="Trader totals for the other fourteen trending tokens">
+    <h2 class="section-title">The other fourteen trending tokens, in trader totals</h2>
+    <p class="section-note">Same top-traders data and the same known-holding-status rule as the deep dives, summarized per token. Unrealized totals sum reported figures plus $0 for fully exited rows. One token&rsquo;s top-traders endpoint returned 404, so its row shows no trader figures. Shares above 100% mean the known-status group&rsquo;s unrealized total is negative (paper losses) while realized gains are positive.</p>
+    <div class="table-scroll"><table id="extra-table" class="pools-table"></table></div>
+    <p class="fineprint">Banked share = realized / (realized + unrealized) over rows with known holding status only. &ldquo;Known rows&rdquo; counts those rows out of the 10 returned per token.</p>
+  </section>
+
+  <section id="methodology" aria-label="Methodology">
+    <h2 class="section-title">Methodology</h2>
+    <div class="explainer">
+      <p><strong>Snapshot.</strong> <span id="method-snapshot">Figures come from a single fetch of the CoinGecko API onchain endpoints listed below.</span> Refreshing the data re-runs the same endpoint chain; see the README for the refresh script.</p>
+      <table class="method-table">
+        <thead><tr><th>Figure on this page</th><th>Source endpoint</th></tr></thead>
+        <tbody>
+          <tr><td>Trending pool list, prices, price changes, volumes, reserves, pool creation dates (24h window, duration=24h)</td><td><code>GET /api/v3/onchain/networks/solana/trending_pools?duration=24h</code></td></tr>
+          <tr><td>Token name, symbol, holder count, holder distribution, mint / freeze authority, GT score, developer holding</td><td><code>GET /api/v3/onchain/networks/solana/tokens/{mint}/info</code></td></tr>
+          <tr><td>Top traders: realized PnL, unrealized PnL, token balance, total buy / sell counts (ranked by realized PnL descending, 10 per token)</td><td><code>GET /api/v3/onchain/networks/solana/tokens/{mint}/top_traders</code></td></tr>
+          <tr><td>Wallet activity: recent trades, buy / sell counts, trade volumes, timestamps</td><td><code>GET /api/v3/onchain/networks/solana/wallets/{wallet}/trades</code></td></tr>
+          <tr><td>Wallet lifetime PnL totals, all tokens (realized, unrealized, token count)</td><td><code>GET /api/v3/onchain/wallets/{wallet}/pnl?networks=solana</code></td></tr>
+          <tr><td>Live SOL price ticker only (secondary, keyless)</td><td><code>GET https://api.coingecko.com/api/v3/simple/price</code> (demo API, no key)</td></tr>
+        </tbody>
+      </table>
+      <p><strong>Trending window.</strong> The trending-pools request passes <code>duration=24h</code> explicitly. Per the CoinGecko docs, trending pools are ranked on GeckoTerminal engagement, market activity, and pool security checks over the chosen window. The docs also note that market cap returns null for unverified tokens — that is why some tokens on this page show &ldquo;not reported&rdquo; for market cap.</p>
+      <p><strong>Beta endpoints.</strong> Per the CoinGecko docs, the top-traders data is Beta: data quality, coverage, and update frequency are still improving. Holders data from the token-info endpoint is Beta too. Figures from Beta endpoints are shown exactly as reported and labeled with their denominators.</p>
+      <p><strong>Buy / sell counts.</strong> The top-traders endpoint reports total buy and sell counts per trader. The docs state no window or scope for these counts, so this page shows them as reported and calls them total buys / sells. They are not scoped to the snapshot window.</p>
+      <p><strong>GT score.</strong> The GT score is a GeckoTerminal trust score. Token metadata on GeckoTerminal is unvetted unless marked verified, so an unverified token&rsquo;s name, image, or links may not have been checked by CoinGecko.</p>
+      <p><strong>Arithmetic.</strong> PnL figures arrive as decimal strings. They are added exactly as decimals and rounded to whole dollars only for display (half up). Nothing is interpolated, smoothed, or estimated. Holding status is known when the endpoint reported an unrealized figure, or when the trader&rsquo;s token balance is exactly zero (fully exited, unrealized $0). Rows with no reported unrealized figure and an unknown balance are excluded from every banked share, and the denominator is stated next to every such figure.</p>
+      <p><strong>Labels.</strong> Groupings such as &ldquo;banked share&rdquo; and the ordering of traders are this project&rsquo;s own presentation of the reported figures — not CoinGecko fields. Token safety facts (mint authority, freeze authority, holder distribution) are reported exactly as returned; where the endpoint returned nothing, the page says &ldquo;not reported&rdquo;.</p>
+      <p><strong>Solana use.</strong> All data is Solana onchain data: Solana pools, Solana tokens, Solana traders and wallets, read through the CoinGecko onchain endpoints. The page is read-only. No wallet connection, no transaction, no signature.</p>
+      <p><strong>What this is not.</strong> A snapshot is not a track record, and a top-trader list is not a recommendation. Nothing here is investment advice.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>Data from <a href="https://www.coingecko.com" target="_blank" rel="noopener">CoinGecko API</a>. Powered by CoinGecko. CoinGecko API data is attributed wherever it is shown on this page.</p>
+  <p>Computed labels, groupings, and charts are the project&rsquo;s own presentation of the reported figures — not CoinGecko fields.</p>
+  <p id="footer-line">Snapshot: figures as fetched. See Methodology for endpoints and refresh instructions.</p>
+</footer>
+
+<noscript><p class="noscript-note">This page renders its figures with JavaScript from the snapshot files in <code>data/</code>. Enable JavaScript to see them; the methodology above still applies.</p></noscript>
+<script src="app.js"></script>
+</body>
+</html>
